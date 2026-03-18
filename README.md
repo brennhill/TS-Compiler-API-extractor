@@ -1,6 +1,16 @@
-# coherence-ts-extract
+# TS Compiler API Extractor
 
-TypeScript/JavaScript call graph extractor for the coherence-engine. Uses the TypeScript Compiler API for semantically accurate resolution of imports, barrel re-exports, class method calls, decorators, and more.
+Extract a complete call graph from TypeScript and JavaScript codebases using the TypeScript Compiler API for full semantic resolution.
+
+Unlike AST-only parsers (tree-sitter, Babel), this tool uses `ts.createProgram()` with the type checker enabled, giving it accurate resolution of:
+
+- **Imports**: ESM, CommonJS `require()`, barrel re-exports (`export * from`), path aliases
+- **Method calls**: `this.repo.save()` resolves through the type chain to the concrete class
+- **Decorators**: NestJS `@Controller`, `@Get`, etc. extracted as metadata
+- **Barrel files**: `import { User } from "./models"` resolves through `index.ts` to the original source
+- **Async/sync detection**, export detection, constructor flagging
+
+Only dependency: `typescript`.
 
 ## Install
 
@@ -17,10 +27,6 @@ node dist/src/index.js --project /path/to/ts-project
 
 # Output to file
 node dist/src/index.js --project /path/to/ts-project --output graph.json
-
-# Or via npm link
-npm link
-coherence-ts-extract --project /path/to/ts-project
 ```
 
 ## Test
@@ -28,6 +34,8 @@ coherence-ts-extract --project /path/to/ts-project
 ```bash
 npm test
 ```
+
+28 tests across 7 fixture categories (simple, classes, async, decorators, commonjs, barrel, is_test).
 
 ## Output Schema
 
@@ -55,3 +63,17 @@ npm test
   ]
 }
 ```
+
+## How It Works
+
+1. Finds `tsconfig.json` in the project (or creates a default)
+2. Creates a TypeScript program via `ts.createProgram()`
+3. Walks every source file's AST with the type checker available
+4. For each function/method/arrow function, extracts metadata and resolves callees via `TypeChecker.getSymbolAtLocation()`
+5. Outputs deterministic JSON (sorted by file path, then line number)
+
+Skips `node_modules`, declaration files (`.d.ts`), and built-in globals.
+
+## License
+
+MIT

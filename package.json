@@ -1,7 +1,7 @@
 {
-  "name": "coherence-ts-extract",
+  "name": "ts-compiler-api-extractor",
   "version": "1.0.0",
-  "description": "TypeScript call graph extractor for coherence-engine",
+  "description": "Extract call graphs from TypeScript/JavaScript using the TS Compiler API",
   "main": "dist/index.js",
   "bin": {
     "coherence-ts-extract": "dist/index.js"
